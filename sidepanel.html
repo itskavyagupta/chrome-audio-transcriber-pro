@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            background: white;
+            color: black;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            background: #f8f9fa;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: black;
+        }
+
+        .tab-navigation {
+            display: flex;
+            gap: 1px;
+            margin-bottom: 0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            background: #e9ecef;
+            color: black;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            background: white;
+            border-bottom: 2px solid #007bff;
+        }
+
+        .tab-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-panel {
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        /* Controls tab styles */
+        .info-section {
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .info-item {
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            color: black;
+        }
+
+        .status {
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .status.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .controls-row button {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 500;
+            background: white;
+            color: black;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+            border-color: #6c757d;
+        }
+
+        /* Transcription tab styles */
+        .transcript-container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .transcript {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background: white;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            min-height: 70vh;
+        }
+
+        .transcript:empty::before {
+            content: "Transcription will appear here...";
+            color: #999;
+            font-style: italic;
+        }
+
+        .transcript-entry {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transcript-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .transcript-badge {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+
+        .transcript-text {
+            color: black;
+            line-height: 1.5;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Audio Transcriber Pro</h1>
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="controls">Controls</button>
+            <button class="tab-btn" data-tab="transcription">Transcription</button>
+        </div>
+    </div>
+
+    <div class="tab-content">
+        <!-- Controls Tab -->
+        <div id="controls-tab" class="tab-panel active">
+            <div id="status" class="status info" style="display: none;">Ready</div>
+
+            <div class="info-section">
+                <div class="info-item">
+                    <div class="info-label">Current Tab:</div>
+                    <div id="currentTabInfo" class="info-value">No active recording</div>
+                </div>
+
+                <div class="controls-row">
+                    <div class="info-item">
+                        <div class="info-label">Duration:</div>
+                        <div id="recordingTimer" class="info-value">00:00</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Chunks:</div>
+                        <div id="chunkCounter" class="info-value">0</div>
+                    </div>
+                    <button id="stopBtn" class="btn-danger">Stop</button>
+                    <button id="clearBtn" class="btn-secondary">Clear</button>
+                </div>
+
+                <div class="controls-row">
+                    <button id="copyBtn" class="btn-primary">Copy</button>
+                    <button id="downloadBtn" class="btn-primary">Save TXT</button>
+                    <button id="exportJsonBtn" class="btn-primary">Save JSON</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transcription Tab -->
+        <div id="transcription-tab" class="tab-panel">
+            <div class="transcript-container">
+                <div id="transcript" class="transcript"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="sidepanel.js"></script>
+</body>
+</html>
